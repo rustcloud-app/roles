@@ -1,0 +1,33 @@
+name: Validate roles.json
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check JSON structure and tiers
+        run: |
+          python - <<'PY'
+          import json, sys
+          allowed = {"founder", "supporter", "contributor"}
+          with open("roles.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          roles = data.get("roles")
+          if not isinstance(roles, dict):
+              sys.exit("roles must be an object")
+          for uid, entry in roles.items():
+              if not uid.isdigit() or int(uid) <= 0:
+                  sys.exit(f"invalid SoundCloud user_id: {uid!r}")
+              tier = entry.get("tier") if isinstance(entry, dict) else entry
+              if tier not in allowed:
+                  sys.exit(f"invalid tier {tier!r} for {uid}")
+          print(f"OK: {len(roles)} entries validated")
+          PY
