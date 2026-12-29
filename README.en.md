@@ -24,7 +24,7 @@ The list is updated manually by the project owner after verifying the transfer.
 
 Each key must be a numeric SoundCloud `user_id` string:
 
-``json
+```json
 {
   "version": 1,
   "roles": {
@@ -35,7 +35,7 @@ Each key must be a numeric SoundCloud `user_id` string:
     }
   }
 }
-``
+```
 
 The client reads only the `tier` field; `name` and `note` are kept for credits and history.
 
